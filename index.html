@@ -54,12 +54,30 @@ html.touch .ov button{padding:7px;margin:3px auto;font-size:14px;flex-shrink:0}
 html.touch .ov h2{margin-bottom:.4em}
 html.touch input:not([type=range]){font-size:16px!important;user-select:text}
 @media(max-height:500px){html.touch #menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:3px 8px;}html.touch #menu h1,html.touch #menu h2,html.touch #menu p{grid-column:1/-1;margin:0 auto;}html.touch #menu h1{font-size:29px}html.touch #menu h2{font-size:12px}html.touch #menu button{width:100%;margin:0;font-size:12px;padding:6px}#joystick{width:96px;height:96px}}
+
+#menu::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 18%,rgba(160,24,24,.22),transparent 34%),linear-gradient(180deg,rgba(5,7,12,.35),rgba(0,0,0,.78));pointer-events:none}
+#menu::after{content:'';position:absolute;inset:auto 12% 8% 12%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);opacity:.55}
+.menuCard{position:relative;z-index:1;width:min(720px,92vw);padding:18px 18px 12px;border:1px solid rgba(180,170,150,.18);background:linear-gradient(180deg,rgba(11,12,16,.72),rgba(0,0,0,.58));box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.03);backdrop-filter:blur(3px)}
+.menuTag{display:inline-block;padding:4px 10px;border:1px solid rgba(185,175,155,.28);letter-spacing:.25em;font-size:11px;color:#bdb4a6;background:rgba(255,255,255,.03);margin-bottom:10px}
+.menuLead{max-width:620px;margin:6px auto 10px;color:#bdb7ac;font-size:14px;line-height:1.55}
+.menuGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;width:min(660px,100%);margin:10px auto 4px}
+.menuGrid button{width:100%;margin:0}
+.menuMini{font-size:12px;color:#9a948a;margin:2px 0 10px}
+.menuTip{font-size:12px;color:#8f877b;opacity:.92}
+#menu h1{font-size:clamp(34px,7vw,78px)}
+#menu h2{margin-bottom:.7em}
+#menu button#bn{border-color:#7f2b2b;background:linear-gradient(180deg,rgba(67,13,13,.76),rgba(20,7,7,.78))}
+#menu button#bn:hover{background:linear-gradient(180deg,rgba(117,22,22,.88),rgba(35,9,9,.92))}
+html.touch .menuCard{padding:12px 12px 10px}
+html.touch .menuGrid{grid-template-columns:1fr;gap:6px}
+@media(max-height:500px){#menu::after{display:none}html.touch .menuCard{padding:8px}html.touch .menuLead{font-size:12px;margin-bottom:6px}}
 </style></head><body>
 <div id="vig"></div><div id="dmg"></div><div id="slit" class="hide"></div>
 <div id="hud" class="hide"><div id="ch"></div><div id="pr"></div><div id="ob"></div><div id="bt"><b><i id="bf"></i></b><span id="bs"></span></div><div id="msg"></div></div>
 <div id="load" class="ov"><h1>HOSPITAL:</h1><h2>THE LAST NIGHT</h2><div class="bar"><i id="lb"></i></div><p id="lt">Yükleniyor…</p><p id="tip" style="opacity:.55;font-size:14px"></p></div>
-<div id="menu" class="ov hide"><h1>HOSPITAL:</h1><h2>THE LAST NIGHT</h2>
-<p id="touchHint">Sol joystick: hareket · Sağ alan: bakış · Yatay tutman önerilir.</p><p id="desktopHint" style="font-size:13px;color:#aaa">WASD: hareket · Fare: bakış · F: fener · E: etkileşim · TAB: envanter</p><p id="mi" style="margin:0 0 8px;color:#9a948a"></p><p style="font-size:11px;color:#aaa">Uygulama sürümü V5 · iPhone / Windows</p><p id="mm" style="margin:0 0 6px;color:#c77;min-height:18px"></p><button id="bn">Yeni Oyun</button><button id="bmc">Oda Oluştur</button><button id="bmj">Odaya Katıl</button><button id="bc">Devam Et</button><button id="bd"></button><button id="bs2">Ayarlar</button><button id="bg"></button><button id="bsn">Ses Ayarları</button><button id="bf2">Tam Ekran</button></div>
+<div id="menu" class="ov hide"><div class="menuCard"><div class="menuTag">PSYCHOLOGICAL HORROR EXPERIENCE</div><h1>HOSPITAL:</h1><h2>THE LAST NIGHT</h2>
+<p class="menuLead">Karanlığa gömülmüş terk edilmiş hastanede uyanıyorsun. Koridorlarda dolaşan yaratık seni avlıyor. Anahtarları bul, kapıları aç ve çıkışa ulaş.</p>
+<p id="touchHint">Sol joystick: hareket · Sağ alan: bakış · Yatay tutman önerilir.</p><p id="desktopHint" style="font-size:13px;color:#aaa">WASD: hareket · Fare: bakış · F: fener · E: etkileşim · TAB: envanter</p><p id="mi" class="menuMini"></p><p class="menuMini">Uygulama sürümü V6 · iPhone / Windows</p><p id="mm" style="margin:0 0 6px;color:#c77;min-height:18px"></p><div class="menuGrid"><button id="bn">Yeni Oyun</button><button id="bc">Devam Et</button><button id="bmc">Oda Oluştur</button><button id="bmj">Odaya Katıl</button><button id="bd"></button><button id="bg"></button><button id="bs2">Ayarlar</button><button id="bsn">Ses Ayarları</button></div><button id="bf2">Tam Ekran</button><p class="menuTip">İpucu: Feneri sürekli açık tutma. Koşmak yaratığın seni daha hızlı fark etmesine neden olur.</p></div></div>
 <div id="pn" class="ov hide"></div>
 <div id="pause" class="ov hide"><h1 style="font-size:44px">DURAKLATILDI</h1><h2></h2><button id="pr1">Devam Et</button><button id="pg"></button><button id="ps">Ses Ayarları</button><button id="pm">Ana Menü</button></div>
 <div id="inv" class="ov hide"><h1 style="font-size:40px">ENVANTER</h1><h2></h2><div id="il"></div><p id="id" style="min-height:70px;color:#c9c3b3"></p><button id="ic">Kapat (TAB)</button></div>
@@ -185,18 +203,24 @@ P.x=4.5;P.z=21;P.yaw=-PI/2;P.pitch=0;bat=100;spare=0;fl=false;crTog=false;bo=-2;
 cr.x=72;cr.z=21;cr.st='patrol';cr.wait=0;cr.last={x:72,z:21};cr.df=null;cr.tx=60;cr.tz=21;cr.fnd=0;cr.knows=false;cr.lost=0;scene.add(cr.g)}
 /* ---------- creature ---------- */
 const cr={x:72,z:21,yaw:0,st:'patrol',wait:0,ph:0,stp:0,mt:15};
-(function(){const G=new THREE.Group(),sk=new THREE.MeshStandardMaterial({map:skT,bumpMap:skT,bumpScale:.8,roughness:.65,color:0xd8d0c8}),gw=new THREE.MeshStandardMaterial({color:0x6d7c78,roughness:1,side:THREE.DoubleSide});
-const ad=(geo,m,x,y,z,p)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;(p||G).add(o);return o},cy=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,10);
-const body=new THREE.Group();body.position.y=.95;G.add(body);ad(cy(.2,.15,.8),sk,0,.4,0,body);
-for(let i=0;i<6;i++){const r=ad(new THREE.TorusGeometry(.17,.012,6,14),sk,0,.2+i*.1,.02,body);r.rotation.x=PI/2}
-for(let i=0;i<7;i++)ad(new THREE.SphereGeometry(.028,6,6),sk,0,.1+i*.11,-.17,body);
-ad(new THREE.CylinderGeometry(.27,.36,.95,18,1,true),gw,0,.12,0,body);for(let i=0;i<9;i++){const a=i/9*PI*2,s=ad(new THREE.BoxGeometry(.09,.3,.01),gw,Math.sin(a)*.36,-.4,Math.cos(a)*.36,body);s.rotation.y=a}
-const hd=new THREE.Group();hd.position.set(0,.98,.04);hd.rotation.x=.3;body.add(hd);const sc=ad(new THREE.SphereGeometry(.16,18,14),sk,0,0,0,hd);sc.scale.set(.85,1.3,.95);
-const jw=ad(new THREE.SphereGeometry(.09,12,8),sk,0,-.2,.05,hd);jw.scale.set(1,.55,1.3);jw.rotation.x=.4;for(let i=0;i<8;i++){const a=(i-3.5)*.22,t=ad(new THREE.ConeGeometry(.007,.04,5),new THREE.MeshStandardMaterial({color:0xe8e0c0}),Math.sin(a)*.07,-.13,.1+Math.cos(a)*.04,hd);t.rotation.x=PI}
-const em=new THREE.MeshBasicMaterial({color:0xff1a0a,fog:false});for(const s of[-1,1])ad(new THREE.SphereGeometry(.022,8,8),em,s*.06,.03,.14,hd);const el=new THREE.PointLight(0xff2200,.7,6);el.position.set(0,0,.3);hd.add(el);
-const arm=s=>{const sh=new THREE.Group();sh.position.set(s*.27,.78,0);body.add(sh);ad(cy(.045,.035,.62),sk,0,-.31,0,sh);const e=new THREE.Group();e.position.y=-.62;sh.add(e);ad(cy(.035,.025,.7),sk,0,-.35,0,e);for(let i=0;i<4;i++)ad(cy(.008,.004,.22),sk,(i-1.5)*.015,-.8,0,e);return{sh,e}};
-const leg=s=>{const h=new THREE.Group();h.position.set(s*.1,.95,0);G.add(h);ad(cy(.07,.055,.5),sk,0,-.25,0,h);const k=new THREE.Group();k.position.y=-.5;h.add(k);ad(cy(.055,.04,.5),sk,0,-.25,0,k);ad(new THREE.BoxGeometry(.08,.05,.22),sk,0,-.52,.06,k);return{h,k}};
-cr.body=body;cr.hd=hd;cr.al=arm(-1);cr.ar=arm(1);cr.ll=leg(-1);cr.lr=leg(1);cr.g=G;G.scale.setScalar(1.12)})();
+(function(){const G=new THREE.Group(),skinM=new THREE.MeshStandardMaterial({map:skT,bumpMap:skT,bumpScale:1.2,roughness:.52,color:0xd4ccc4}),rawM=new THREE.MeshStandardMaterial({color:0x473f46,roughness:.98}),clothM=new THREE.MeshStandardMaterial({color:0x5e6661,roughness:1,side:THREE.DoubleSide}),toothM=new THREE.MeshStandardMaterial({color:0xe7dcc2,roughness:.35});
+const ad=(geo,m,x,y,z,p)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;(p||G).add(o);return o},cy=(a,b,h,s=12)=>new THREE.CylinderGeometry(a,b,h,s);
+const torso=new THREE.Group();torso.position.y=1.08;G.add(torso);const chest=ad(cy(.21,.17,1.08,14),skinM,0,.56,0,torso);chest.scale.set(1.08,1.02,.82);
+for(let i=0;i<8;i++){const rib=ad(new THREE.TorusGeometry(.17,.011,6,18),skinM,0,.14+i*.09,.03,torso);rib.rotation.x=PI/2;rib.scale.set(1.1,1,.72)}
+ad(new THREE.BoxGeometry(.54,.86,.16),clothM,0,.42,-.05,torso).rotation.x=.05;
+for(const s of[-1,1]){const clav=ad(cy(.04,.03,.25,8),skinM,s*.16,1.08,.04,torso);clav.rotation.z=s*.95;clav.rotation.x=.9}
+const pelvis=ad(new THREE.SphereGeometry(.18,14,10),skinM,0,.04,.02,torso);pelvis.scale.set(1.2,.72,.9);
+const spine=[];for(let i=0;i<8;i++)spine.push(ad(new THREE.SphereGeometry(.024,7,7),skinM,0,.16+i*.1,-.13,torso));
+const neck=ad(cy(.06,.05,.16,10),skinM,0,1.15,.03,torso);
+const hd=new THREE.Group();hd.position.set(0,1.34,.06);hd.rotation.x=.22;torso.add(hd);const skull=ad(new THREE.SphereGeometry(.21,18,14),skinM,0,.02,.02,hd);skull.scale.set(.85,1.15,.95);
+const cheek=ad(new THREE.SphereGeometry(.16,12,10),skinM,0,-.1,.06,hd);cheek.scale.set(1,.58,.9);cheek.rotation.x=.2;
+const jaw=ad(new THREE.BoxGeometry(.2,.08,.18),skinM,0,-.18,.11,hd);jaw.rotation.x=.22;
+for(const s of[-1,1]){const eyeSocket=ad(new THREE.SphereGeometry(.045,10,8),new THREE.MeshStandardMaterial({color:0x181112,emissive:0x300000,emissiveIntensity:.35}),s*.072,.02,.14,hd);eyeSocket.scale.z=.75; const eyeGlow=ad(new THREE.SphereGeometry(.02,8,8),new THREE.MeshBasicMaterial({color:0xff2a20,fog:false}),s*.072,.02,.162,hd); eyeGlow.scale.z=.8;}
+const mouth=ad(new THREE.BoxGeometry(.15,.022,.09),rawM,0,-.115,.165,hd);for(let i=0;i<7;i++){const tx=(i-3)*.022;const tooth=ad(new THREE.ConeGeometry(.007,.03,5),toothM,tx,-.11,.18,hd);tooth.rotation.x=PI}
+const scalp=ad(new THREE.CylinderGeometry(.17,.19,.45,16,1,true),clothM,0,.02,-.03,hd);scalp.rotation.z=.08;scalp.rotation.x=.08;
+const arm=s=>{const sh=new THREE.Group();sh.position.set(s*.28,1.02,.02);torso.add(sh);sh.rotation.z=s*.06;ad(cy(.05,.038,.62,10),skinM,0,-.31,0,sh);const el=new THREE.Group();el.position.y=-.6;sh.add(el);ad(cy(.038,.028,.76,10),skinM,0,-.38,0,el);const palm=ad(new THREE.SphereGeometry(.04,8,8),skinM,0,-.78,.02,el);palm.scale.set(1,.55,1.3);for(let i=0;i<4;i++){const fg=ad(cy(.008,.005,.24,5),skinM,(i-1.5)*.017,-.9,.03,el);fg.rotation.x=.18}return{sh,e:el}};
+const leg=s=>{const h=new THREE.Group();h.position.set(s*.11,1.02,.01);G.add(h);ad(cy(.075,.052,.66,12),skinM,0,-.33,0,h);const k=new THREE.Group();k.position.y=-.64;h.add(k);ad(cy(.052,.038,.74,12),skinM,0,-.37,.02,k);const foot=ad(new THREE.BoxGeometry(.1,.06,.26),skinM,0,-.76,.08,k);foot.rotation.x=.08;return{h,k}};
+cr.body=torso;cr.hd=hd;cr.al=arm(-1);cr.ar=arm(1);cr.ll=leg(-1);cr.lr=leg(1);cr.g=G;const glow=new THREE.PointLight(0xff2200,.8,7);glow.position.set(0,1.35,.34);G.add(glow);G.scale.setScalar(1.16)})();
 function pick(near){const l=wps.slice().sort((a,b)=>Math.hypot(a.x-cr.x,a.z-cr.z)-Math.hypot(b.x-cr.x,b.z-cr.z)),w=near?l[R_()*4|0]:wps[R_()*wps.length|0];cr.tx=w.x;cr.tz=w.z}
 function steer(tx,tz,sp,dt,direct){let ax=tx,az=tz;const c=cr;if(!(direct&&los(c.x,c.z,tx,tz))){const tc=cl(tx)+','+cl(tz);if(!c.df||c.dk!=tc){c.df=bfs(cl(tx),cl(tz));c.dk=tc}const cx=cl(c.x),cz=cl(c.z);let b=c.df[cz][cx],nx=cx,nz2=cz;if(b>1e8){pick();return}
 for(const o of[[1,0],[-1,0],[0,1],[0,-1]]){const x=cx+o[0],z=cz+o[1];if(x>=0&&z>=0&&x<W&&z<H&&c.df[z][x]<b){b=c.df[z][x];nx=x;nz2=z}}
@@ -319,11 +343,13 @@ let T=list[0],bd=1e9;list.forEach(o=>{const d=Math.hypot(o.x-c.x,o.z-c.z)+(o.hid
 const s0={x:P.x,z:P.z,h:hid,f:fl,m:mvN,kl:K.ControlLeft,kr:K.ControlRight,ct:crTog};P.x=T.x;P.z=T.z;hid=T.hid;fl=T.fl;mvN=T.mv;K.ControlLeft=K.ControlRight=0;crTog=T.c;
 try{creUpd(dt)}finally{P.x=s0.x;P.z=s0.z;hid=s0.h;fl=s0.f;mvN=s0.m;K.ControlLeft=s0.kl;K.ControlRight=s0.kr;crTog=s0.ct}}
 function tagSpr(txt){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.font='bold 34px Georgia';x.textAlign='center';x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,8,256,48);x.fillStyle='#e8e0cc';x.fillText(txt,128,45);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),fog:false,depthWrite:false}));s.scale.set(1.2,.3,1);s.position.y=2.15;return s}
-function mkAv(q){const g=new THREE.Group(),hue=([...String(q.id||'x')].reduce((a,c)=>a+c.charCodeAt(0)*7,0)%360)/360,m=new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(hue,.45,.4),roughness:.85});
-const b=new THREE.Mesh(new THREE.CylinderGeometry(.2,.26,1.05,12),m);b.position.y=.95;b.castShadow=true;g.add(b);const h=new THREE.Mesh(new THREE.SphereGeometry(.16,14,12),new THREE.MeshStandardMaterial({color:0xc9a58c,roughness:.8}));h.position.y=1.7;h.castShadow=true;g.add(h);
-for(const s of[-1,1]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.07,.06,.5,8),m);l.position.set(s*.1,.25,0);g.add(l)}
-const f2=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.22,8),new THREE.MeshBasicMaterial({color:0xfff2c0}));f2.rotation.x=PI/2;f2.position.set(.22,1.3,.3);g.add(f2);
-const bm=new THREE.Mesh(new THREE.ConeGeometry(1.3,5,18,1,true),new THREE.MeshBasicMaterial({color:0xfff0c0,transparent:true,opacity:.06,depthWrite:false,side:THREE.DoubleSide}));bm.rotation.x=-PI/2;bm.position.set(.22,1.3,2.9);g.add(bm);g.beam=bm;g.add(tagSpr(String(q.nm||'Oyuncu').slice(0,14)));return g}
+function mkAv(q){const g=new THREE.Group(),hue=([...String(q.id||'x')].reduce((a,c)=>a+c.charCodeAt(0)*7,0)%360)/360,cloth=new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(hue,.42,.34),roughness:.9}),skin=new THREE.MeshStandardMaterial({color:0xc9a58c,roughness:.82}),dark=new THREE.MeshStandardMaterial({color:0x1f2328,roughness:1});
+const torso=new THREE.Mesh(new THREE.BoxGeometry(.42,.62,.22),cloth);torso.position.y=1.1;torso.castShadow=true;g.add(torso);const chest=new THREE.Mesh(new THREE.BoxGeometry(.52,.2,.24),cloth);chest.position.y=1.35;chest.castShadow=true;g.add(chest);
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.08,8),skin);neck.position.y=1.52;g.add(neck);const head=new THREE.Mesh(new THREE.SphereGeometry(.17,16,14),skin);head.position.y=1.73;head.castShadow=true;g.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.175,14,10),dark);hair.position.set(0,1.79,-.01);hair.scale.set(1,.72,.96);g.add(hair);
+for(const s of[-1,1]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.045,.04,.56,10),cloth);arm.position.set(s*.31,1.17,0);arm.rotation.z=s*.08;arm.castShadow=true;g.add(arm);const hand=new THREE.Mesh(new THREE.SphereGeometry(.05,8,8),skin);hand.position.set(s*.31,.85,.02);hand.scale.set(1,.75,1.1);g.add(hand);const leg=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,.82,10),dark);leg.position.set(s*.1,.42,0);leg.castShadow=true;g.add(leg);const foot=new THREE.Mesh(new THREE.BoxGeometry(.11,.06,.24),dark);foot.position.set(s*.1,.02,.06);g.add(foot)}
+const f2=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.22,8),new THREE.MeshBasicMaterial({color:0xfff2c0}));f2.rotation.x=PI/2;f2.position.set(.22,1.28,.3);g.add(f2);
+const bm=new THREE.Mesh(new THREE.ConeGeometry(1.3,5,18,1,true),new THREE.MeshBasicMaterial({color:0xfff0c0,transparent:true,opacity:.06,depthWrite:false,side:THREE.DoubleSide}));bm.rotation.x=-PI/2;bm.position.set(.22,1.28,2.9);g.add(bm);g.beam=bm;g.add(tagSpr(String(q.nm||'Oyuncu').slice(0,14)));return g}
 function avUpd(dt){const seen={};NET.r.peers().forEach(p=>{const q=p.presence;if(p.isMe||!q||q.round!==NET.seed||!q.pl||q.x==null)return;seen[p.peer]=1;let a=AV[p.peer];if(!a){a=AV[p.peer]=mkAv(q);a.position.set(q.x,0,q.z);scene.add(a)}const k=Math.min(1,dt*12),mv=Math.hypot(q.x-a.position.x,q.z-a.position.z)*k;a.position.x+=(q.x-a.position.x)*k;a.position.z+=(q.z-a.position.z)*k;let df=q.y+PI-a.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));a.rotation.y+=df*k;a.visible=!q.h;a.scale.y=q.c?.7:1;a.beam.visible=!!q.f;a.sd=(a.sd||0)+mv;if(a.sd>1.8){a.sd=0;if(!q.c)nzb(300,.13,.2,{x:a.position.x,z:a.position.z})}});for(const id in AV)if(!seen[id]){scene.remove(AV[id]);delete AV[id]}}
 function netSync(){const ok=t-NET.t0>3;NET.r.peers().forEach(p=>{if(p.isMe)return;const q=p.presence||{};if(q.round!==NET.seed)return;if(ok&&q.dd&&state=='play')die();if(ok&&q.wn&&state=='play')win();
 if(q.tk!=null)items.forEach((it,i)=>{if((q.tk>>i)&1&&!it.taken){it.taken=true;it.mesh.visible=false;if(it.ty!='bat')inv.push(it);if(ok)msg((q.nm||'Oyuncu')+': '+it.name+' aldı.')}});
