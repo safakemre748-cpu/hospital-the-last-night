@@ -39,6 +39,7 @@ label{display:block;margin:10px;width:min(340px,80vw);text-align:left;font-size:
 <div id="code" class="ov hide"><h1 style="font-size:36px">ÇIKIŞ KAPISI</h1><h2>4 haneli kod</h2><div id="cd"></div><div id="kp"></div><button id="cx">İptal</button></div>
 <div id="nm" class="ov hide"><h1 id="nt" style="font-size:38px"></h1><h2></h2><input id="ni" maxlength="14" autocomplete="off" style="width:min(300px,76vw);padding:11px;margin:6px;background:#0a0a0a;color:#d9d3c5;border:1px solid #4a4a44;font:inherit;font-size:20px;text-align:center;letter-spacing:.1em"><button id="nok">Tamam</button><button id="nback">Geri</button></div><div id="lb2" class="ov hide"><h1 style="font-size:38px">ODA</h1><h2 id="lid"></h2><p>Arkadaşın menüden <b>Odaya Katıl</b> ile bu ID'yi yazsın.</p><div id="lp"></div><button id="ls">Oyunu Başlat</button><button id="lq">Çık</button></div><div id="end" class="ov hide"><h1 id="et"></h1><h2 id="ed"></h2><button id="e1">Yeni Oyun</button><button id="e2">Ana Menü</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
 (function(){'use strict';
 if(typeof THREE==='undefined'){document.getElementById('lt').textContent='3D motoru yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.';return;}
@@ -238,23 +239,47 @@ $('bf2').onclick=()=>{document.fullscreenElement?document.exitFullscreen():docum
 $('pr1').onclick=resume;$('pm').onclick=()=>{netLeave();menuMode()};$('ic').onclick=closeInv;$('cx').onclick=codeClose;$('e1').onclick=()=>{if(!NET.r)startNew();else if(NET.host){NET.seed=Math.floor(R_()*1e9);NET.r.presence({gs:NET.seed,host:1});startNetGame(NET.seed)}else $('ed').textContent='Oda sahibinin yeniden başlatmasını bekle…'};$('e2').onclick=()=>{netLeave();menuMode()};
 /* ---------- multiplayer ---------- */
 function ask(t,ph,cb,nob){$('nt').textContent=t;const i=$('ni');i.value='';i.placeholder=ph;$('nback').classList.toggle('hide',!!nob);show('nm');setTimeout(()=>i.focus(),60);const go=()=>{const v=i.value.trim();if(v)cb(v)};$('nok').onclick=go;i.onkeydown=e=>{if(e.key=='Enter')go()}}
-function askName(){ask('OYUNCU ADIN','Adını yaz',v=>{myName=v.slice(0,14);try{localStorage.setItem('hl_name',myName)}catch(e){}menuMode()},true)}
-$('nback').onclick=menuMode;$('bmc').onclick=$('bmj').onclick=()=>{$('mm').textContent='Çok oyunculu mod bu sürümde kapalı; ayrı bir çevrimiçi bağlantı altyapısı gerekiyor.'};
-$('ls').onclick=()=>{ainit();NET.seed=Math.floor(R_()*1e9);NET.r.presence({gs:NET.seed,host:1});startNetGame(NET.seed)};$('lq').onclick=()=>{netLeave();menuMode()};
-async function netEnter(rid,host){if(!rid){menuMode();return}ainit();let rm=null;try{rm=window.claude&&await window.claude.use('room')}catch(e){}
-if(!rm){menuMode();$('mm').textContent='Çok oyunculu bu görünümde kullanılamıyor. Sayfayı giriş yapmış hesapla aç.';return}
-try{NET.r=await rm.join('hl-'+rid.toLowerCase())}catch(e){menuMode();$('mm').textContent='Odaya bağlanılamadı ('+((e&&e.code)||'hata')+').';return}
-Object.assign(NET,{id:rid,host:host,on:false,seed:null,lt:0,bv:0,bt:0,dead:0,win:0});NET.r.presence({nm:myName,id:mid,host:host?1:0,pl:0,gs:null,dd:0,wn:0}).catch(()=>{});NET.r.onPeers(netPeers);lobby()}
+function askName(){ask('OYUNCU ADIN','Takma adını yaz',v=>{myName=v.slice(0,14);try{localStorage.setItem('hl_name',myName)}catch(e){}menuMode()},true)}
+let roomAttempt=0;
+$('nback').onclick=()=>{roomAttempt++;netLeave();menuMode()};
+$('bmc').onclick=()=>netEnter(Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join(''),true);
+$('bmj').onclick=()=>ask('ODA KODU','8 karakterli oda kodu',v=>netEnter(v.toUpperCase().replace(/[^A-Z0-9]/g,''),false));
+$('ls').onclick=()=>{if(!NET.r||NET.r.peers().length!==2)return;ainit();NET.seed=1+Math.floor(R_()*999999999);NET.r.presence({gs:NET.seed,host:1});startNetGame(NET.seed)};
+$('lq').onclick=()=>{roomAttempt++;netLeave();menuMode()};
+function peerRoom(rid,host,fail){return new Promise((resolve,reject)=>{
+ const peer=new Peer(host?'hospital-last-night-v2-'+rid.toLowerCase():undefined,{debug:0});
+ let conn=null,remote=null,self={},closed=false,ready=false,cb=()=>{},timer;
+ const stop=()=>{if(closed)return;closed=true;clearTimeout(timer);try{if(conn)conn.close();peer.destroy()}catch(e){}};
+ const bad=(message)=>{if(closed)return;stop();if(!ready)reject(new Error(message));else fail(message)};
+ const api={presence(p){if(closed)return Promise.resolve();Object.assign(self,p);if(conn&&conn.open){try{conn.send({type:'presence',value:self})}catch(e){bad('Bağlantı kesildi.')}}return Promise.resolve()},peers(){return [{peer:peer.id||'self',isMe:true,presence:self},...(remote&&conn&&conn.open?[{peer:conn.peer,isMe:false,presence:remote}]:[])]},onPeers(fn){cb=fn},leave(){stop();return Promise.resolve()}};
+ const done=()=>{if(ready||closed)return;ready=true;clearTimeout(timer);resolve(api)};
+ function bind(c){if(closed||conn){c.close();return}if(host&&self.gs){c.close();return}conn=c;
+ c.on('data',d=>{if(closed||!d||d.type!=='presence'||!d.value||typeof d.value!=='object')return;const q=d.value;if(typeof q.nm!=='string'||typeof q.id!=='string')return;remote={...q,nm:q.nm.slice(0,14),id:q.id.slice(0,14),host:host?0:1};cb()});
+ c.on('open',()=>{if(closed)return;clearTimeout(timer);done();api.presence({});cb()});
+ c.on('close',()=>bad('Arkadaşının bağlantısı kesildi. Yeni oda oluştur.'));c.on('error',()=>bad('Oyuncu bağlantısı kurulamadı.'));
+ }
+ peer.on('open',()=>{if(host){done()}else{bind(peer.connect('hospital-last-night-v2-'+rid.toLowerCase(),{reliable:true,serialization:'json'}))}});
+ peer.on('connection',c=>{if(host)bind(c);else c.close()});
+ peer.on('error',e=>bad(e.type==='peer-unavailable'?'Oda bulunamadı. Kodu ve oda sahibini kontrol et.':e.type==='unavailable-id'?'Oda kodu kullanımda. Tekrar oda oluştur.':'Bağlantı kurulamadı: '+(e.type||'ağ hatası')));
+ timer=setTimeout(()=>bad('Bağlantı zaman aşımına uğradı. Tekrar dene.'),18000);
+})}
+async function netEnter(rid,host){
+ if(!/^[A-Z2-9]{8}$/.test(rid)){menuMode();$('mm').textContent='8 karakterli geçerli oda kodu gir.';return}
+ if(typeof Peer==='undefined'){menuMode();$('mm').textContent='Bağlantı kütüphanesi yüklenemedi. Sayfayı yenile.';return}
+ netLeave();const attempt=++roomAttempt;ainit();menuMode();$('mm').textContent=host?'Oda oluşturuluyor…':'Odaya bağlanılıyor…';
+ const fail=message=>{if(attempt!==roomAttempt)return;roomAttempt++;netLeave();unl();menuMode();$('mm').textContent=message};
+ try{const r=await peerRoom(rid,host,fail);if(attempt!==roomAttempt){r.leave();return}NET.r=r;Object.assign(NET,{id:rid,host,on:false,seed:null,lt:0,bv:0,bt:0,dead:0,win:0});await r.presence({nm:myName,id:mid,host:host?1:0,pl:0,gs:null,dd:0,wn:0});r.onPeers(netPeers);state='lobby';lobby()}catch(e){fail(e.message||'Bağlantı kurulamadı.')}
+}
 function lobby(){show('lb2');$('lid').textContent='Oda ID: '+NET.id;$('ls').classList.toggle('hide',!NET.host);netPeers()}
-function netPeers(){if(!NET.r)return;const ps=NET.r.peers();if(!$('lb2').classList.contains('hide')){const l=$('lp');l.innerHTML='';ps.forEach(p=>{const q=p.presence||{},d=document.createElement('div');d.className='it';d.textContent=(q.nm||'Oyuncu')+(p.isMe?' (sen)':'')+(q.host?' ★':'');l.appendChild(d)})}
+function netPeers(){if(!NET.r)return;const ps=NET.r.peers();if(!$('lb2').classList.contains('hide')){const l=$('lp');l.innerHTML='';$('ls').classList.toggle('off',ps.length!==2);ps.forEach(p=>{const q=p.presence||{},d=document.createElement('div');d.className='it';d.textContent=(q.nm||'Oyuncu')+(p.isMe?' (sen)':'')+(q.host?' ★':'');l.appendChild(d)})}
 const h=ps.find(p=>!p.isMe&&p.presence&&p.presence.host&&p.presence.gs);if(h&&!NET.host&&NET.seed!==h.presence.gs&&state!='load'){NET.seed=h.presence.gs;startNetGame(h.presence.gs)}}
 function netLeave(){if(NET.r){try{const p=NET.r.leave();p&&p.catch&&p.catch(()=>{})}catch(e){}}NET.r=null;NET.on=false;for(const id in AV){scene.remove(AV[id]);delete AV[id]}}
-function startNetGame(sd){ainit();state='load';NET.seed=sd;NET.on=false;steps([['Takım bağlanıyor…',()=>{}],['Hastane inşa ediliyor…',()=>{for(const id in AV){scene.remove(AV[id]);delete AV[id]}dv=Array(11).fill(0);build(sd);P.z=19.5+([...mid].reduce((a,c)=>a+c.charCodeAt(0),0)%5)*.75;NET.dead=0;NET.win=0;NET.on=true;NET.t0=t;NET.r.presence({dd:0,wn:0,pl:0}).catch(()=>{})}],['Yaratık uyanıyor…',()=>{}]],begin)}
+function startNetGame(sd){ainit();state='load';NET.seed=sd;NET.on=false;steps([['Takım bağlanıyor…',()=>{}],['Hastane inşa ediliyor…',()=>{if(!NET.r)return;for(const id in AV){scene.remove(AV[id]);delete AV[id]}dv=Array(11).fill(0);build(sd);P.z=19.5+([...mid].reduce((a,c)=>a+c.charCodeAt(0),0)%5)*.75;NET.dead=0;NET.win=0;NET.on=true;NET.t0=t;NET.r.presence({dd:0,wn:0,pl:0,round:sd}).catch(()=>{})}],['Yaratık uyanıyor…',()=>{}]],()=>{if(NET.r)begin()})}
 function dvSet(d){const i=doors.indexOf(d);if(i>=0)dv[i]=(Math.floor(dv[i]/2)+1)*2+(d.open?1:0)}
-function hostP(){const h=NET.r.peers().find(p=>!p.isMe&&p.presence&&p.presence.host&&p.presence.cx!=null);return h&&h.presence}
+function hostP(){const h=NET.r.peers().find(p=>!p.isMe&&p.presence&&p.presence.host&&p.presence.round===NET.seed&&p.presence.cx!=null);return h&&h.presence}
 function crTick(dt){if(!NET.r){creUpd(dt);return}const c=cr;
 if(!NET.host){const p=hostP();if(!p)return;const k=Math.min(1,dt*10);c.x+=(p.cx-c.x)*k;c.z+=(p.cz-c.z)*k;let df=p.cy-c.yaw;df=Math.atan2(Math.sin(df),Math.cos(df));c.yaw+=df*k;if(p.cs=='chase'&&c.st!='chase'){shk=1.6;roar()}c.st=p.cs;c.wait=p.cw?1:0;if(Math.abs(p.cp-c.ph)>.001)c.stp+=dt;c.ph=p.cp;if(c.stp>(c.st=='chase'?.34:.62)){c.stp=0;nzb(240,.18,.9,{x:c.x,z:c.z})}const d=Math.hypot(P.x-c.x,P.z-c.z);crPose(dt,d,c.st=='chase'&&d<17);return}
-const list=[{x:P.x,z:P.z,hid:hid,fl:fl,mv:mvN,c:crN()}];NET.r.peers().forEach(p=>{const q=p.presence;if(p.isMe||!q||!q.pl||q.x==null)return;list.push({x:q.x,z:q.z,hid:q.h?{x:q.x,z:q.z,mesh:{visible:1}}:null,fl:!!q.f,mv:q.n||0,c:!!q.c})});
+const list=[{x:P.x,z:P.z,hid:hid,fl:fl,mv:mvN,c:crN()}];NET.r.peers().forEach(p=>{const q=p.presence;if(p.isMe||!q||q.round!==NET.seed||!q.pl||q.x==null)return;list.push({x:q.x,z:q.z,hid:q.h?{x:q.x,z:q.z,mesh:{visible:1}}:null,fl:!!q.f,mv:q.n||0,c:!!q.c})});
 let T=list[0],bd=1e9;list.forEach(o=>{const d=Math.hypot(o.x-c.x,o.z-c.z)+(o.hid?4:0);if(d<bd){bd=d;T=o}});
 const s0={x:P.x,z:P.z,h:hid,f:fl,m:mvN,kl:K.ControlLeft,kr:K.ControlRight,ct:crTog};P.x=T.x;P.z=T.z;hid=T.hid;fl=T.fl;mvN=T.mv;K.ControlLeft=K.ControlRight=0;crTog=T.c;
 try{creUpd(dt)}finally{P.x=s0.x;P.z=s0.z;hid=s0.h;fl=s0.f;mvN=s0.m;K.ControlLeft=s0.kl;K.ControlRight=s0.kr;crTog=s0.ct}}
@@ -264,15 +289,15 @@ const b=new THREE.Mesh(new THREE.CylinderGeometry(.2,.26,1.05,12),m);b.position.
 for(const s of[-1,1]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.07,.06,.5,8),m);l.position.set(s*.1,.25,0);g.add(l)}
 const f2=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.22,8),new THREE.MeshBasicMaterial({color:0xfff2c0}));f2.rotation.x=PI/2;f2.position.set(.22,1.3,.3);g.add(f2);
 const bm=new THREE.Mesh(new THREE.ConeGeometry(1.3,5,18,1,true),new THREE.MeshBasicMaterial({color:0xfff0c0,transparent:true,opacity:.06,depthWrite:false,side:THREE.DoubleSide}));bm.rotation.x=-PI/2;bm.position.set(.22,1.3,2.9);g.add(bm);g.beam=bm;g.add(tagSpr(String(q.nm||'Oyuncu').slice(0,14)));return g}
-function avUpd(dt){const seen={};NET.r.peers().forEach(p=>{const q=p.presence;if(p.isMe||!q||!q.pl||q.x==null)return;seen[p.peer]=1;let a=AV[p.peer];if(!a){a=AV[p.peer]=mkAv(q);a.position.set(q.x,0,q.z);scene.add(a)}const k=Math.min(1,dt*12),mv=Math.hypot(q.x-a.position.x,q.z-a.position.z)*k;a.position.x+=(q.x-a.position.x)*k;a.position.z+=(q.z-a.position.z)*k;let df=q.y+PI-a.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));a.rotation.y+=df*k;a.visible=!q.h;a.scale.y=q.c?.7:1;a.beam.visible=!!q.f;a.sd=(a.sd||0)+mv;if(a.sd>1.8){a.sd=0;if(!q.c)nzb(300,.13,.2,{x:a.position.x,z:a.position.z})}});for(const id in AV)if(!seen[id]){scene.remove(AV[id]);delete AV[id]}}
-function netSync(){const ok=t-NET.t0>3;NET.r.peers().forEach(p=>{if(p.isMe)return;const q=p.presence||{};if(ok&&q.dd&&state=='play')die();if(ok&&q.wn&&state=='play')win();
+function avUpd(dt){const seen={};NET.r.peers().forEach(p=>{const q=p.presence;if(p.isMe||!q||q.round!==NET.seed||!q.pl||q.x==null)return;seen[p.peer]=1;let a=AV[p.peer];if(!a){a=AV[p.peer]=mkAv(q);a.position.set(q.x,0,q.z);scene.add(a)}const k=Math.min(1,dt*12),mv=Math.hypot(q.x-a.position.x,q.z-a.position.z)*k;a.position.x+=(q.x-a.position.x)*k;a.position.z+=(q.z-a.position.z)*k;let df=q.y+PI-a.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));a.rotation.y+=df*k;a.visible=!q.h;a.scale.y=q.c?.7:1;a.beam.visible=!!q.f;a.sd=(a.sd||0)+mv;if(a.sd>1.8){a.sd=0;if(!q.c)nzb(300,.13,.2,{x:a.position.x,z:a.position.z})}});for(const id in AV)if(!seen[id]){scene.remove(AV[id]);delete AV[id]}}
+function netSync(){const ok=t-NET.t0>3;NET.r.peers().forEach(p=>{if(p.isMe)return;const q=p.presence||{};if(q.round!==NET.seed)return;if(ok&&q.dd&&state=='play')die();if(ok&&q.wn&&state=='play')win();
 if(q.tk!=null)items.forEach((it,i)=>{if((q.tk>>i)&1&&!it.taken){it.taken=true;it.mesh.visible=false;if(it.ty!='bat')inv.push(it);if(ok)msg((q.nm||'Oyuncu')+': '+it.name+' aldı.')}});
 if(q.un!=null)doors.forEach((d,i)=>{if((q.un>>i)&1&&!d.ul){d.ul=1;d.lock=null;if(d.o=='v')d.unl=true;d.pm.color.setHex(0x55aa55);d.pm.emissive.setHex(0x55aa55)}});
 if(q.dr)doors.forEach((d,i)=>{const v=q.dr[i]||0;if(v>dv[i]){dv[i]=v;const o=!!(v%2);if(o!=d.open){d.open=o;tone(150,85,.9,.2,'sawtooth',{x:d.x,z:d.z})}}})})}
 function netTick(dt){const r=NET.r;if(!r||!NET.on||state=='menu'||state=='load')return;
 if(NET.host&&(state=='pause'||state=='inv'||state=='code'))crTick(dt);
 NET.lt+=dt;let n=state=='play'?mvN:0;if(!NET.host){if(nb>0){NET.bv=Math.max(NET.bv,nb);NET.bt=.4;nb=0}NET.bt-=dt;if(NET.bt<=0)NET.bv=0;n=Math.max(n,NET.bv)}
-if(NET.lt>.066){NET.lt=0;const pr={pl:1,x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+P.yaw.toFixed(2),h:hid?1:0,f:fl&&bat>0?1:0,c:crN()?1:0,n:+n.toFixed(1),tk:items.reduce((a,it,i)=>a|(it.taken?1<<i:0),0),un:doors.reduce((a,d,i)=>a|(d.ul?1<<i:0),0),dr:dv.slice(),dd:NET.dead?1:0,wn:NET.win?1:0};
+if(NET.lt>.066){NET.lt=0;const pr={round:NET.seed,pl:1,x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+P.yaw.toFixed(2),h:hid?1:0,f:fl&&bat>0?1:0,c:crN()?1:0,n:+n.toFixed(1),tk:items.reduce((a,it,i)=>a|(it.taken?1<<i:0),0),un:doors.reduce((a,d,i)=>a|(d.ul?1<<i:0),0),dr:dv.slice(),dd:NET.dead?1:0,wn:NET.win?1:0};
 if(NET.host){pr.cx=+cr.x.toFixed(2);pr.cz=+cr.z.toFixed(2);pr.cy=+cr.yaw.toFixed(2);pr.cs=cr.st;pr.cp=+cr.ph.toFixed(2);pr.cw=cr.wait>0?1:0;pr.gs=NET.seed;pr.host=1}r.presence(pr).catch(()=>{})}
 netSync();avUpd(dt)}
 /* ---------- loop ---------- */
