@@ -32,12 +32,12 @@ label{display:block;margin:10px;width:min(340px,80vw);text-align:left;font-size:
 <div id="hud" class="hide"><div id="ch"></div><div id="pr"></div><div id="ob"></div><div id="bt"><b><i id="bf"></i></b><span id="bs"></span></div><div id="msg"></div></div>
 <div id="load" class="ov"><h1>HOSPITAL:</h1><h2>THE LAST NIGHT</h2><div class="bar"><i id="lb"></i></div><p id="lt">Yükleniyor…</p><p id="tip" style="opacity:.55;font-size:14px"></p></div>
 <div id="menu" class="ov hide"><h1>HOSPITAL:</h1><h2>THE LAST NIGHT</h2>
-<p style="font-size:13px;color:#aaa">WASD: hareket · Fare: bakış · F: fener · E: etkileşim · TAB: envanter</p><p id="mi" style="margin:0 0 8px;color:#9a948a"></p><p id="mm" style="margin:0 0 6px;color:#c77;min-height:18px"></p><button id="bn">Yeni Oyun</button><button id="bmc">Oda Oluştur (Yakında)</button><button id="bmj">Odaya Katıl (Yakında)</button><button id="bc">Devam Et</button><button id="bd"></button><button id="bs2">Ayarlar</button><button id="bg"></button><button id="bsn">Ses Ayarları</button><button id="bf2">Tam Ekran</button></div>
+<p style="font-size:13px;color:#aaa">WASD: hareket · Fare: bakış · F: fener · E: etkileşim · TAB: envanter</p><p id="mi" style="margin:0 0 8px;color:#9a948a"></p><p style="font-size:11px;color:#aaa">Çevrimiçi sürüm V4</p><p id="mm" style="margin:0 0 6px;color:#c77;min-height:18px"></p><button id="bn">Yeni Oyun</button><button id="bmc">Oda Oluştur</button><button id="bmj">Odaya Katıl</button><button id="bc">Devam Et</button><button id="bd"></button><button id="bs2">Ayarlar</button><button id="bg"></button><button id="bsn">Ses Ayarları</button><button id="bf2">Tam Ekran</button></div>
 <div id="pn" class="ov hide"></div>
 <div id="pause" class="ov hide"><h1 style="font-size:44px">DURAKLATILDI</h1><h2></h2><button id="pr1">Devam Et</button><button id="pg"></button><button id="ps">Ses Ayarları</button><button id="pm">Ana Menü</button></div>
 <div id="inv" class="ov hide"><h1 style="font-size:40px">ENVANTER</h1><h2></h2><div id="il"></div><p id="id" style="min-height:70px;color:#c9c3b3"></p><button id="ic">Kapat (TAB)</button></div>
 <div id="code" class="ov hide"><h1 style="font-size:36px">ÇIKIŞ KAPISI</h1><h2>4 haneli kod</h2><div id="cd"></div><div id="kp"></div><button id="cx">İptal</button></div>
-<div id="nm" class="ov hide"><h1 id="nt" style="font-size:38px"></h1><h2></h2><input id="ni" maxlength="14" autocomplete="off" style="width:min(300px,76vw);padding:11px;margin:6px;background:#0a0a0a;color:#d9d3c5;border:1px solid #4a4a44;font:inherit;font-size:20px;text-align:center;letter-spacing:.1em"><button id="nok">Tamam</button><button id="nback">Geri</button></div><div id="lb2" class="ov hide"><h1 style="font-size:38px">ODA</h1><h2 id="lid"></h2><p>Arkadaşın menüden <b>Odaya Katıl</b> ile bu ID'yi yazsın.</p><div id="lp"></div><button id="ls">Oyunu Başlat</button><button id="lq">Çık</button></div><div id="end" class="ov hide"><h1 id="et"></h1><h2 id="ed"></h2><button id="e1">Yeni Oyun</button><button id="e2">Ana Menü</button></div>
+<div id="nm" class="ov hide"><h1 id="nt" style="font-size:38px"></h1><h2></h2><input id="ni" maxlength="14" autocomplete="off" style="width:min(300px,76vw);padding:11px;margin:6px;background:#0a0a0a;color:#d9d3c5;border:1px solid #4a4a44;font:inherit;font-size:20px;text-align:center;letter-spacing:.1em"><button id="nok">Tamam</button><button id="nback">Geri</button></div><div id="lb2" class="ov hide"><h1 style="font-size:38px">ODA</h1><h2 id="lid"></h2><p>Arkadaşın menüden <b>Odaya Katıl</b> ile bu ID'yi yazsın.</p><button id="copyroom">Oda Kodunu Kopyala</button><p id="roomstatus" aria-live="polite"></p><div id="lp"></div><button id="ls">Oyunu Başlat</button><button id="lq">Çık</button></div><div id="end" class="ov hide"><h1 id="et"></h1><h2 id="ed"></h2><button id="e1">Yeni Oyun</button><button id="e2">Ana Menü</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
@@ -221,7 +221,7 @@ function saveGame(){if(NET.r||(state!='play'&&state!='pause'))return;try{localSt
 function hasSave(){try{return !!localStorage.getItem('hl_save')}catch(e){return false}}
 function steps(list,done){show('load');const tips=['Koşmak ses çıkarır. Eğilmek sessizdir.','Dolapların içi güvenli… çoğu zaman.','Fener pilini idareli kullan.','Kapıları kapatmak onu yavaşlatmaz.'];$('tip').textContent=tips[R_()*4|0];let i=0;(function nx(){if(i>=list.length){$('lb').style.width='100%';setTimeout(done,350);return}$('lt').textContent=list[i][0];$('lb').style.width=(i+1)/(list.length+1)*100+'%';setTimeout(()=>{list[i][1]();i++;nx()},260)})()}
 function begin(){state='pause';$('hud').classList.add('hide');show('pause');$('pr1').textContent='Oyuna Gir';msg('Karanlık bir hastanede uyandın. Anahtarları bul.')}
-function startNew(){ainit();state='load';steps([['Doku ve materyaller hazırlanıyor…',()=>{}],['Koridorlar ve odalar inşa ediliyor…',()=>build(Math.floor(R_()*1e9))],['Ses motoru başlatılıyor…',()=>{}],['Yaratık uyanıyor…',()=>{}]],begin)}
+function startNew(){if(typeof roomPending!=='undefined'&&roomPending)return;ainit();state='load';steps([['Doku ve materyaller hazırlanıyor…',()=>{}],['Koridorlar ve odalar inşa ediliyor…',()=>build(Math.floor(R_()*1e9))],['Ses motoru başlatılıyor…',()=>{}],['Yaratık uyanıyor…',()=>{}]],begin)}
 function cont(){let d;try{d=JSON.parse(localStorage.getItem('hl_save'))}catch(e){}if(!d)return;ainit();state='load';steps([['Kayıt yükleniyor…',()=>{}],['Hastane yeniden kuruluyor…',()=>{build(d.seed);set.diff=d.diff;lbl();P.x=d.x;P.z=d.z;P.yaw=d.yaw;bat=d.bat;spare=d.spare;cr.x=d.cx;cr.z=d.cz;
 d.dr.forEach((s,i)=>{const o=doors[i];o.open=!!s[0];o.a=s[0]?1:0;o.lock=s[1]||null;o.unl=!!s[2];if(!o.lock&&o.o){o.pm.color.setHex(0x55aa55)}});items.forEach(it=>{if(d.pk.includes(it.id)){it.taken=true;it.mesh.visible=false}if(d.inv.includes(it.id))inv.push(it)})}]],begin)}
 function menuMode(){state='menu';show('menu');$('mi').textContent='Oyuncu: '+myName+'  ·  ID: '+mid;$('mm').textContent='';$('hud').classList.add('hide');$('bc').classList.toggle('off',!hasSave());lbl();from='menu';$('vig').style.opacity=1}
@@ -240,10 +240,14 @@ $('pr1').onclick=resume;$('pm').onclick=()=>{netLeave();menuMode()};$('ic').oncl
 /* ---------- multiplayer ---------- */
 function ask(t,ph,cb,nob){$('nt').textContent=t;const i=$('ni');i.value='';i.placeholder=ph;$('nback').classList.toggle('hide',!!nob);show('nm');setTimeout(()=>i.focus(),60);const go=()=>{const v=i.value.trim();if(v)cb(v)};$('nok').onclick=go;i.onkeydown=e=>{if(e.key=='Enter')go()}}
 function askName(){ask('OYUNCU ADIN','Takma adını yaz',v=>{myName=v.slice(0,14);try{localStorage.setItem('hl_name',myName)}catch(e){}menuMode()},true)}
-let roomAttempt=0;
+let roomAttempt=0, roomPending=false;
+const LIVE_URL='https://safakemre748-cpu.github.io/hospital-the-last-night/';
+function roomButtons(busy){roomPending=busy;for(const id of ['bmc','bmj']){$(id).disabled=busy;$(id).classList.toggle('off',busy)}}
+function onlineAllowed(){if(window.self===window.top&&location.protocol==='https:')return true;menuMode();$('mm').textContent='Çevrimiçi oyun için GitHub sitesini ayrı sekmede aç.';const a=document.createElement('a');a.href=LIVE_URL;a.target='_blank';a.rel='noopener noreferrer';a.textContent=' GitHub oyununu aç';a.style.color='#eee';$('mm').appendChild(a);return false;}
+$('copyroom').onclick=async()=>{try{await navigator.clipboard.writeText(NET.id);$('roomstatus').textContent='Oda kodu kopyalandı.'}catch(e){$('roomstatus').textContent='Oda kodu: '+NET.id}};
 $('nback').onclick=()=>{roomAttempt++;netLeave();menuMode()};
 $('bmc').onclick=()=>netEnter(Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join(''),true);
-$('bmj').onclick=()=>ask('ODA KODU','8 karakterli oda kodu',v=>netEnter(v.toUpperCase().replace(/[^A-Z0-9]/g,''),false));
+$('bmj').onclick=()=>{if(!onlineAllowed()||roomPending)return;ask('ODA KODU','8 karakterli oda kodu',v=>netEnter(v.toUpperCase().replace(/[^A-Z0-9]/g,''),false))};
 $('ls').onclick=()=>{if(!NET.r||NET.r.peers().length!==2)return;ainit();NET.seed=1+Math.floor(R_()*999999999);NET.r.presence({gs:NET.seed,host:1});startNetGame(NET.seed)};
 $('lq').onclick=()=>{roomAttempt++;netLeave();menuMode()};
 function peerRoom(rid,host,fail){return new Promise((resolve,reject)=>{
@@ -261,16 +265,18 @@ function peerRoom(rid,host,fail){return new Promise((resolve,reject)=>{
  peer.on('open',()=>{if(host){done()}else{bind(peer.connect('hospital-last-night-v2-'+rid.toLowerCase(),{reliable:true,serialization:'json'}))}});
  peer.on('connection',c=>{if(host)bind(c);else c.close()});
  peer.on('error',e=>bad(e.type==='peer-unavailable'?'Oda bulunamadı. Kodu ve oda sahibini kontrol et.':e.type==='unavailable-id'?'Oda kodu kullanımda. Tekrar oda oluştur.':'Bağlantı kurulamadı: '+(e.type||'ağ hatası')));
- timer=setTimeout(()=>bad('Bağlantı zaman aşımına uğradı. Tekrar dene.'),18000);
+ peer.on('disconnected',()=>bad('Oda sunucusuyla bağlantı kesildi. Tekrar dene.'));
+ timer=setTimeout(()=>bad('Oda sunucusu yanıt vermedi (18 sn). GitHub sitesinde olduğundan ve internet bağlantından emin ol, tekrar dene.'),18000);
 })}
 async function netEnter(rid,host){
+ if(roomPending||!onlineAllowed())return;
  if(!/^[A-Z2-9]{8}$/.test(rid)){menuMode();$('mm').textContent='8 karakterli geçerli oda kodu gir.';return}
  if(typeof Peer==='undefined'){menuMode();$('mm').textContent='Bağlantı kütüphanesi yüklenemedi. Sayfayı yenile.';return}
- netLeave();const attempt=++roomAttempt;ainit();menuMode();$('mm').textContent=host?'Oda oluşturuluyor…':'Odaya bağlanılıyor…';
- const fail=message=>{if(attempt!==roomAttempt)return;roomAttempt++;netLeave();unl();menuMode();$('mm').textContent=message};
- try{const r=await peerRoom(rid,host,fail);if(attempt!==roomAttempt){r.leave();return}NET.r=r;Object.assign(NET,{id:rid,host,on:false,seed:null,lt:0,bv:0,bt:0,dead:0,win:0});await r.presence({nm:myName,id:mid,host:host?1:0,pl:0,gs:null,dd:0,wn:0});r.onPeers(netPeers);state='lobby';lobby()}catch(e){fail(e.message||'Bağlantı kurulamadı.')}
+ netLeave();const attempt=++roomAttempt;ainit();menuMode();roomButtons(true);$('mm').textContent=host?'Oda oluşturuluyor…':'Odaya bağlanılıyor…';
+ const fail=message=>{if(attempt!==roomAttempt)return;roomAttempt++;roomButtons(false);netLeave();unl();menuMode();$('mm').textContent=message};
+ try{const r=await peerRoom(rid,host,fail);if(attempt!==roomAttempt){r.leave();return}NET.r=r;Object.assign(NET,{id:rid,host,on:false,seed:null,lt:0,bv:0,bt:0,dead:0,win:0});await r.presence({nm:myName,id:mid,host:host?1:0,pl:0,gs:null,dd:0,wn:0});r.onPeers(netPeers);state='lobby';roomButtons(false);lobby()}catch(e){fail(e.message||'Bağlantı kurulamadı.')}
 }
-function lobby(){show('lb2');$('lid').textContent='Oda ID: '+NET.id;$('ls').classList.toggle('hide',!NET.host);netPeers()}
+function lobby(){show('lb2');$('roomstatus').textContent=NET.host?'Arkadaşının katılması bekleniyor…':'Odaya bağlandın.';$('lid').textContent='Oda ID: '+NET.id;$('ls').classList.toggle('hide',!NET.host);netPeers()}
 function netPeers(){if(!NET.r)return;const ps=NET.r.peers();if(!$('lb2').classList.contains('hide')){const l=$('lp');l.innerHTML='';$('ls').classList.toggle('off',ps.length!==2);ps.forEach(p=>{const q=p.presence||{},d=document.createElement('div');d.className='it';d.textContent=(q.nm||'Oyuncu')+(p.isMe?' (sen)':'')+(q.host?' ★':'');l.appendChild(d)})}
 const h=ps.find(p=>!p.isMe&&p.presence&&p.presence.host&&p.presence.gs);if(h&&!NET.host&&NET.seed!==h.presence.gs&&state!='load'){NET.seed=h.presence.gs;startNetGame(h.presence.gs)}}
 function netLeave(){if(NET.r){try{const p=NET.r.leave();p&&p.catch&&p.catch(()=>{})}catch(e){}}NET.r=null;NET.on=false;for(const id in AV){scene.remove(AV[id]);delete AV[id]}}
