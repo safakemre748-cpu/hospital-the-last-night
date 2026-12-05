@@ -1,5 +1,10 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>HOSPITAL: THE LAST NIGHT</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="theme-color" content="#040404">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#040404;--fg:#d9d3c5;--ac:#a01818}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:Georgia,'Times New Roman',serif;overflow:hidden;user-select:none}
@@ -27,17 +32,40 @@ label{display:block;margin:10px;width:min(340px,80vw);text-align:left;font-size:
 .it{border:1px solid #444;padding:8px 14px;margin:5px;cursor:pointer;min-width:240px;background:rgba(0,0,0,.5)}.it:hover{border-color:var(--ac)}
 .k{display:inline-block;width:64px;margin:4px}
 #cd{font-size:40px;letter-spacing:.4em;margin:8px;color:#e8c050;min-height:48px}
+
+#touchControls{position:fixed;inset:0;z-index:5;pointer-events:none;touch-action:none}
+#touchControls button{touch-action:none;pointer-events:auto;letter-spacing:0;display:block;margin:0;width:auto;min-width:56px;padding:9px 12px;font:600 13px system-ui;background:#101519c9;border:1px solid #9d9b8f80;border-radius:12px;color:#eee}
+#lookPad{position:absolute;inset:0 0 0 42%;pointer-events:auto;touch-action:none}
+#joystick{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));width:112px;height:112px;box-sizing:border-box;border:2px solid #ffffff50;border-radius:50%;background:#1119;pointer-events:auto;touch-action:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:45px;height:45px;border:1px solid #fff8;border-radius:50%;background:#d9d3c56b;transform:translate(-50%,-50%);pointer-events:none}
+#touchActions{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,1fr);gap:8px;pointer-events:none}
+#touchPause{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right))}
+#touchHint{display:none}
+html.touch #touchHint{display:block;color:#aaa;font-size:12px}
+html.touch #desktopHint{display:none}
+html.touch #bf2{display:none}
+html.touch #ob{top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));max-width:65%;font-size:12px}
+html.touch #bt{bottom: auto;top: max(62px,calc(env(safe-area-inset-top) + 50px));right:max(12px,env(safe-area-inset-right));font-size:10px}
+html.touch #bt b{width:75px}
+html.touch #msg{bottom:36%;font-size:14px;padding:0 12px}
+html.touch #pr{font-size:14px;top:53%}
+html.touch .ov{justify-content:safe center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));}
+html.touch .ov button{padding:7px;margin:3px auto;font-size:14px;flex-shrink:0}
+html.touch .ov h2{margin-bottom:.4em}
+html.touch input:not([type=range]){font-size:16px!important;user-select:text}
+@media(max-height:500px){html.touch #menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:3px 8px;}html.touch #menu h1,html.touch #menu h2,html.touch #menu p{grid-column:1/-1;margin:0 auto;}html.touch #menu h1{font-size:29px}html.touch #menu h2{font-size:12px}html.touch #menu button{width:100%;margin:0;font-size:12px;padding:6px}#joystick{width:96px;height:96px}}
 </style></head><body>
 <div id="vig"></div><div id="dmg"></div><div id="slit" class="hide"></div>
 <div id="hud" class="hide"><div id="ch"></div><div id="pr"></div><div id="ob"></div><div id="bt"><b><i id="bf"></i></b><span id="bs"></span></div><div id="msg"></div></div>
 <div id="load" class="ov"><h1>HOSPITAL:</h1><h2>THE LAST NIGHT</h2><div class="bar"><i id="lb"></i></div><p id="lt">Yükleniyor…</p><p id="tip" style="opacity:.55;font-size:14px"></p></div>
 <div id="menu" class="ov hide"><h1>HOSPITAL:</h1><h2>THE LAST NIGHT</h2>
-<p style="font-size:13px;color:#aaa">WASD: hareket · Fare: bakış · F: fener · E: etkileşim · TAB: envanter</p><p id="mi" style="margin:0 0 8px;color:#9a948a"></p><p style="font-size:11px;color:#aaa">Çevrimiçi sürüm V4</p><p id="mm" style="margin:0 0 6px;color:#c77;min-height:18px"></p><button id="bn">Yeni Oyun</button><button id="bmc">Oda Oluştur</button><button id="bmj">Odaya Katıl</button><button id="bc">Devam Et</button><button id="bd"></button><button id="bs2">Ayarlar</button><button id="bg"></button><button id="bsn">Ses Ayarları</button><button id="bf2">Tam Ekran</button></div>
+<p id="touchHint">Sol joystick: hareket · Sağ alan: bakış · Yatay tutman önerilir.</p><p id="desktopHint" style="font-size:13px;color:#aaa">WASD: hareket · Fare: bakış · F: fener · E: etkileşim · TAB: envanter</p><p id="mi" style="margin:0 0 8px;color:#9a948a"></p><p style="font-size:11px;color:#aaa">Uygulama sürümü V5 · iPhone / Windows</p><p id="mm" style="margin:0 0 6px;color:#c77;min-height:18px"></p><button id="bn">Yeni Oyun</button><button id="bmc">Oda Oluştur</button><button id="bmj">Odaya Katıl</button><button id="bc">Devam Et</button><button id="bd"></button><button id="bs2">Ayarlar</button><button id="bg"></button><button id="bsn">Ses Ayarları</button><button id="bf2">Tam Ekran</button></div>
 <div id="pn" class="ov hide"></div>
 <div id="pause" class="ov hide"><h1 style="font-size:44px">DURAKLATILDI</h1><h2></h2><button id="pr1">Devam Et</button><button id="pg"></button><button id="ps">Ses Ayarları</button><button id="pm">Ana Menü</button></div>
 <div id="inv" class="ov hide"><h1 style="font-size:40px">ENVANTER</h1><h2></h2><div id="il"></div><p id="id" style="min-height:70px;color:#c9c3b3"></p><button id="ic">Kapat (TAB)</button></div>
 <div id="code" class="ov hide"><h1 style="font-size:36px">ÇIKIŞ KAPISI</h1><h2>4 haneli kod</h2><div id="cd"></div><div id="kp"></div><button id="cx">İptal</button></div>
 <div id="nm" class="ov hide"><h1 id="nt" style="font-size:38px"></h1><h2></h2><input id="ni" maxlength="14" autocomplete="off" style="width:min(300px,76vw);padding:11px;margin:6px;background:#0a0a0a;color:#d9d3c5;border:1px solid #4a4a44;font:inherit;font-size:20px;text-align:center;letter-spacing:.1em"><button id="nok">Tamam</button><button id="nback">Geri</button></div><div id="lb2" class="ov hide"><h1 style="font-size:38px">ODA</h1><h2 id="lid"></h2><p>Arkadaşın menüden <b>Odaya Katıl</b> ile bu ID'yi yazsın.</p><button id="copyroom">Oda Kodunu Kopyala</button><p id="roomstatus" aria-live="polite"></p><div id="lp"></div><button id="ls">Oyunu Başlat</button><button id="lq">Çık</button></div><div id="end" class="ov hide"><h1 id="et"></h1><h2 id="ed"></h2><button id="e1">Yeni Oyun</button><button id="e2">Ana Menü</button></div>
+<div id="touchControls" class="hide" aria-label="Dokunmatik oyun kontrolleri"><div id="lookPad"></div><div id="joystick" aria-label="Hareket"><div id="joyKnob"></div></div><button id="touchPause">Ⅱ</button><div id="touchActions"><button id="touchRun">Koş</button><button id="touchCrouch">Eğil</button><button id="touchLight">Fener</button><button id="touchUse">Etkileşim</button><button id="touchBattery">Pil</button><button id="touchBag">Çanta</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
@@ -47,6 +75,7 @@ const $=i=>document.getElementById(i),C=3,WH=3.2,W=33,H=14,PI=Math.PI,cl=v=>Math
 let SV={};try{SV=JSON.parse(localStorage.getItem('hl_set')||'{}')}catch(e){}
 const set=Object.assign({diff:1,gfx:2,vm:.9,vmu:.6,vsf:.9,sens:1,fov:75},SV),sv=()=>{try{localStorage.setItem('hl_set',JSON.stringify(set))}catch(e){}};
 const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const TOUCH=matchMedia('(pointer:coarse)').matches || /iPhone|iPad|iPod/.test(navigator.userAgent);document.documentElement.classList.toggle('touch',TOUCH);if(TOUCH&&SV.gfx==null)set.gfx=0;
 const DF=['Kolay','Normal','Zor'],GF=['Düşük','Orta','Yüksek','Ultra'];
 /* ---------- renderer ---------- */
 let R;try{R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch(e){document.getElementById('lt').textContent='WebGL başlatılamadı. Tarayıcıda donanım hızlandırmayı kontrol et.';return;}
@@ -202,7 +231,7 @@ const hn=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),sk);hn.scale.set(1,
 const a=new THREE.Mesh(new THREE.CylinderGeometry(.05,.065,.7,12),sl);a.rotation.x=PI/2-.25;a.rotation.z=.15;a.position.set(.07,-.1,.45);hand.add(a);hs.add(hand)})();
 function openInv(){state='inv';unl();$('hud').classList.add('hide');const l=$('il');l.innerHTML='';inv.forEach(it=>{const d=document.createElement('div');d.className='it';d.textContent=it.name;d.onclick=()=>$('id').textContent=it.desc;l.appendChild(d)});if(spare){const d=document.createElement('div');d.className='it';d.textContent='Yedek Pil ×'+spare;d.onclick=()=>$('id').textContent='Fenerin pili azalınca R tuşu ile değiştir.';l.appendChild(d)}if(!l.children.length)l.innerHTML='<p>Çantan boş.</p>';$('id').textContent='Bir eşyayı incelemek için seç.';show('inv')}
 function closeInv(){show('none');state='play';$('hud').classList.remove('hide');lock()}
-function lock(){try{const p=R.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function lock(){if(TOUCH)return;try{const p=R.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function unl(){if(document.pointerLockElement){intent=1;document.exitPointerLock()}}
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement){if(state=='play'&&!intent)pause();intent=0}});
 function pause(){state='pause';$('hud').classList.add('hide');saveGame();from='pause';show('pause')}
@@ -235,7 +264,7 @@ $('bn').onclick=startNew;$('bc').onclick=cont;$('bd').onclick=()=>{set.diff=(set
 $('bs2').onclick=()=>{from='menu';panel('AYARLAR',[['Fare hassasiyeti','sens',.3,2.5,.1],['Görüş alanı (FOV)','fov',60,100,1]])};
 $('bsn').onclick=()=>{from='menu';panel('SES AYARLARI',[['Ana ses','vm',0,1,.05],['Müzik / gerilim','vmu',0,1,.05],['Efektler','vsf',0,1,.05]])};
 $('ps').onclick=()=>{from='pause';panel('SES AYARLARI',[['Ana ses','vm',0,1,.05],['Müzik / gerilim','vmu',0,1,.05],['Efektler','vsf',0,1,.05]])};
-$('bf2').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};
+$('bf2').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else $('mm').textContent='Tam ekran için uygulamayı ana ekrana ekle.'}catch(e){}};
 $('pr1').onclick=resume;$('pm').onclick=()=>{netLeave();menuMode()};$('ic').onclick=closeInv;$('cx').onclick=codeClose;$('e1').onclick=()=>{if(!NET.r)startNew();else if(NET.host){NET.seed=Math.floor(R_()*1e9);NET.r.presence({gs:NET.seed,host:1});startNetGame(NET.seed)}else $('ed').textContent='Oda sahibinin yeniden başlatmasını bekle…'};$('e2').onclick=()=>{netLeave();menuMode()};
 /* ---------- multiplayer ---------- */
 function ask(t,ph,cb,nob){$('nt').textContent=t;const i=$('ni');i.value='';i.placeholder=ph;$('nback').classList.toggle('hide',!!nob);show('nm');setTimeout(()=>i.focus(),60);const go=()=>{const v=i.value.trim();if(v)cb(v)};$('nok').onclick=go;i.onkeydown=e=>{if(e.key=='Enter')go()}}
@@ -313,18 +342,37 @@ doors.forEach(d=>cand(d.x,d.z,2.6,d.open?'Kapıyı kapat':d.lock=='code'?'Kodu g
 items.forEach(it=>{if(!it.taken)cand(it.x,it.z,2,it.ty=='bat'?'Pili al':it.ty=='note'?'Notu oku':'Al: '+it.name,()=>{it.taken=true;it.mesh.visible=false;nb=Math.max(nb,4);if(it.ty=='bat'){spare++;msg('Yedek pil alındı (R ile değiştir).')}else{inv.push(it);msg(it.name+' alındı.'+(it.ty=='note'?' '+it.desc:''))}})});
 hides.forEach(h=>cand(h.x,h.z,1.9,h.type=='locker'?'Dolaba gir':'Yatağın altına gir',()=>hideIn(h)))}
 function objective(){const has=i=>inv.some(x=>x.id==i);return !has('red')&&!doors.some(d=>d.lock=='red'&&false)&&!has('blue')&&!has('note')&&!has('red')?'Hedef: Kırmızı anahtarı bul':!has('blue')&&!has('note')?'Hedef: Kırmızı kapıyı aç, mavi anahtarı bul':!has('note')?'Hedef: Mavi kapının ardındaki notu bul':!doors[10].open?'Hedef: Kodu çıkış kapısına gir':'Hedef: Dışarı kaç!'}
+/* Touch input: independent movement and camera pointers. */
+let touchX=0,touchZ=0,joyId=null,lookId=null,lookX=0,lookY=0,touchRun=false,touchActive=false;
+function resetTouch(){touchX=touchZ=0;joyId=lookId=null;touchRun=false;K.ShiftLeft=0;$('joyKnob').style.transform='translate(-50%,-50%)';$('touchRun').style.background='';}
+function touchUI(){const on=TOUCH&&state==='play';if(on!==touchActive){touchActive=on;$('touchControls').classList.toggle('hide',!on);if(!on)resetTouch();}}
+if(TOUCH){
+ const j=$('joystick'),l=$('lookPad');
+ function moveJoy(e){const b=j.getBoundingClientRect(),dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2,r=b.width*.34,d=Math.hypot(dx,dy),k=Math.min(1,r/(d||1));touchX=dx*k/r;touchZ=-dy*k/r;if(d<5)touchX=touchZ=0;$('joyKnob').style.transform='translate(calc(-50% + '+dx*k+'px),calc(-50% + '+dy*k+'px))';}
+ j.onpointerdown=e=>{if(joyId!==null)return;joyId=e.pointerId;j.setPointerCapture(e.pointerId);moveJoy(e);e.preventDefault()};j.onpointermove=e=>{if(e.pointerId===joyId)moveJoy(e)};
+ const endJoy=e=>{if(e.pointerId===joyId){joyId=null;touchX=touchZ=0;$('joyKnob').style.transform='translate(-50%,-50%)'}};j.onpointerup=j.onpointercancel=j.onlostpointercapture=endJoy;
+ l.onpointerdown=e=>{if(lookId!==null)return;lookId=e.pointerId;lookX=e.clientX;lookY=e.clientY;l.setPointerCapture(e.pointerId);e.preventDefault()};
+ l.onpointermove=e=>{if(e.pointerId!==lookId||state!=='play')return;P.yaw-=(e.clientX-lookX)*.004*set.sens;P.pitch=clamp(P.pitch-(e.clientY-lookY)*.004*set.sens,-1.45,1.45);lookX=e.clientX;lookY=e.clientY};
+ const endLook=e=>{if(e.pointerId===lookId)lookId=null};l.onpointerup=l.onpointercancel=l.onlostpointercapture=endLook;
+ const action=(id,fn)=>{$(id).onclick=()=>{if(state==='play')fn()}};
+ action('touchRun',()=>{touchRun=!touchRun;K.ShiftLeft=touchRun?1:0;$('touchRun').style.background=touchRun?'#795d34':''});
+ action('touchCrouch',()=>{crTog=!crTog;$('touchCrouch').style.background=crTog?'#795d34':''});
+ action('touchLight',()=>{if(bat>0){fl=!fl;nzb(3000,.03,.3,null,'highpass')}});
+ action('touchUse',()=>{if(best)best.fn()});action('touchBattery',()=>{if(spare>0&&bat<100){spare--;bat=100;msg('Pil değiştirildi.')}});action('touchBag',openInv);action('touchPause',pause);
+ addEventListener('blur',resetTouch);document.addEventListener('visibilitychange',()=>{if(document.hidden){resetTouch();if(state==='play')pause()}});
+}
 let last=0;
-function loop(ms){requestAnimationFrame(loop);const dt=Math.min(.05,(ms-last)/1000||0);last=ms;t+=dt;let ref=P;
+function loop(ms){requestAnimationFrame(loop);const dt=Math.min(.05,(ms-last)/1000||0);last=ms;t+=dt;touchUI();let ref=P;
 if(state=='menu'){mt+=dt;const cx=8+(mt*1.4)%52;ref={x:cx,z:21};cam.position.set(cx,1.6+Math.sin(mt*1.1)*.03,21+Math.sin(mt*.3)*.7);cam.rotation.set(-.03,-PI/2+Math.sin(mt*.2)*.2,0);P.yaw=cam.rotation.y;cr.x=cx+15;cr.z=21;cr.yaw=-PI/2+PI;cr.ph=0;cr.g.position.set(cr.x,0,21);cr.g.rotation.y=PI*1.5;if(R_()<.01)cr.g.visible=!cr.g.visible;cr.body.rotation.x=.2}
 else if(state=='play'||state=='dead'){cr.g.visible=true;
-if(state=='play'){let mx=(K.KeyD?1:0)-(K.KeyA?1:0),mz=(K.KeyW?1:0)-(K.KeyS?1:0),cr_=crN(),run=(K.ShiftLeft||K.ShiftRight)&&!cr_&&mz>0,sp=cr_?1.3:run?4.6:2.5,mov=false;mvN=0;
+if(state=='play'){let mx=clamp((K.KeyD?1:0)-(K.KeyA?1:0)+touchX,-1,1),mz=clamp((K.KeyW?1:0)-(K.KeyS?1:0)+touchZ,-1,1),cr_=crN(),run=(K.ShiftLeft||K.ShiftRight)&&!cr_&&mz>0,sp=cr_?1.3:run?4.6:2.5,mov=false;mvN=0;
 if(hid){P.yaw=clamp(P.yaw,hid.yaw-.9,hid.yaw+.9);P.pitch=clamp(P.pitch,-.5,.5)}
-else if(mx||mz){const l=Math.hypot(mx,mz);mx/=l;mz/=l;const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw),vx=(fx*mz+rx*mx)*sp*dt,vz=(fz*mz+rz*mx)*sp*dt;if(!hit(P.x+vx,P.z))P.x+=vx;if(!hit(P.x,P.z+vz))P.z+=vz;mov=true;mvN=run?18:cr_?3.5:8.5;P.bob+=sp*dt*2.2;P.step+=sp*dt;if(P.step>(run?2.2:1.6)){P.step=0;nzb(300,.13,run?.35:cr_?.07:.18,null);if(R_()<.3)nzb(2500,.05,.05,null,'highpass')}}
+else if(mx||mz){const l=Math.max(1,Math.hypot(mx,mz));mx/=l;mz/=l;const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw),vx=(fx*mz+rx*mx)*sp*dt,vz=(fz*mz+rz*mx)*sp*dt;if(!hit(P.x+vx,P.z))P.x+=vx;if(!hit(P.x,P.z+vz))P.z+=vz;mov=true;mvN=run?18:cr_?3.5:8.5;P.bob+=sp*dt*2.2;P.step+=sp*dt;if(P.step>(run?2.2:1.6)){P.step=0;nzb(300,.13,run?.35:cr_?.07:.18,null);if(R_()<.3)nzb(2500,.05,.05,null,'highpass')}}
 const te=hid?(hid.type=='bed'?.35:1.5):cr_?1.0:1.65;P.eye+=(te-P.eye)*Math.min(1,dt*7);
 if(fl){bat-=dt*.34*[.8,1,1.3][set.diff];if(bat<=0){bat=0;fl=false;msg('Fener pili bitti!')}}
 interact();crTick(dt);
 for(const d of doors){d.a=clamp(d.a+(d.open?1:-1)*dt*1.7,0,1);const e=d.a*d.a*(3-2*d.a);d.pv.rotation.y=e*PI/2*d.sg}
-$('pr').textContent=best?'E — '+best.label:'';$('ob').textContent=objective();$('bf').style.width=bat+'%';$('bf').style.background=bat<20?'#b33':'#cfc07a';$('bs').textContent='Yedek pil: '+spare+' (R)';
+$('pr').textContent=best?(TOUCH?'Etkileşim — ':'E — ')+best.label:'';$('ob').textContent=objective();$('bf').style.width=bat+'%';$('bf').style.background=bat<20?'#b33':'#cfc07a';$('bs').textContent='Yedek pil: '+spare+' (R)';
 if(P.x>31*C)win();saveT+=dt;if(saveT>6){saveT=0;saveGame()}if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').textContent=''}}
 else{deadT+=dt;const dx=cr.x-P.x,dz=cr.z-P.z,d=Math.hypot(dx,dz);if(d>.9){cr.x-=dx/d*dt*2;cr.z-=dz/d*dt*2}cr.g.position.set(cr.x,0,cr.z);let yw=Math.atan2(-dx,-dz)-P.yaw;yw=Math.atan2(Math.sin(yw),Math.cos(yw));P.yaw+=yw*Math.min(1,dt*10);P.pitch+=(.35-P.pitch)*dt*5;$('dmg').style.opacity=Math.min(1,deadT);if(deadT>2){$('et').textContent='YAKALANDIN';$('ed').textContent='Karanlık seni yuttu…';$('dmg').style.opacity=0;show('end')}}
 shk=Math.max(0,shk-dt*.9);const sh=tens*tens*.012+shk*.05+(cr.st=='chase'&&state=='play'?.012:0);cam.position.set(P.x+(R_()-.5)*sh,P.eye+(hid?0:Math.sin(P.bob)*.045)+(R_()-.5)*sh,P.z);cam.rotation.set(P.pitch+Math.sin(P.bob*.5)*.004+(R_()-.5)*shk*.05,P.yaw+(R_()-.5)*shk*.05,(R_()-.5)*shk*.06)}
@@ -350,4 +398,6 @@ applyQ();
 steps([['Materyaller ve dokular derleniyor…',()=>{}],['Hastane inşa ediliyor…',()=>build(Math.floor(R_()*1e9))],['Işıklandırma ve gölgeler…',()=>{}],['Atmosfer yükleniyor…',()=>{}]],()=>{myName?menuMode():askName()});
 requestAnimationFrame(loop);
 })();
+</script><script>
+if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(console.warn);
 </script></body></html>
